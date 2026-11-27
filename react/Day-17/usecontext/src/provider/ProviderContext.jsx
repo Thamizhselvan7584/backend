@@ -2,9 +2,9 @@ import { useState } from "react";
 import TheamContext from "../context/TheamContext";
 
 const ProviderContext = ({children}) => {
-    const [theam,setTheam] = useState("");
+    const [theam,setTheam] = useState(true);
     const handleChange = ()=>{
-        setTheam("tamil")
+        setTheam(!theam)
     }
 
   return (
