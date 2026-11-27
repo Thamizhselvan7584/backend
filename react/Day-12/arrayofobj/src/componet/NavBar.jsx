@@ -6,6 +6,7 @@ const NavBar = () => {
 <>
 
 <Link to="/"></Link>
+<Link to= "/fetch">Fetch</Link>
 </>
   )
 }
