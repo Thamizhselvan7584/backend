@@ -6,7 +6,7 @@ const Home = () => {
   return (
     <>
       <div className={theam ? "bg-amber-500 p-3" : "bg-blue-100 p-3"}>
-        <h1>{theam} home</h1>
+        <h1>{theam} home  </h1>
       </div>
     </>
   );
