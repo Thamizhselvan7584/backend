@@ -1,0 +1,455 @@
+REACT INTERVIEW QUESTIONS AND ANSWERS
+
+1.  WHAT IS REACT? WHY IS IT CALLED A LIBRARY INSTEAD OF A FRAMEWORK?
+
+React is a JavaScript library used to build user interfaces, especially
+single-page applications (SPAs). It was developed by Meta.
+
+Why is React called a library? - React mainly focuses on building and
+updating the UI. - It does not force us to use one fixed structure for
+the entire application. - We can choose additional tools for routing,
+API calls, state management and other features. - For example, React
+Router is commonly used for routing.
+
+A framework usually provides a more complete structure and rules for
+building an application. React gives developers more freedom, so it is
+called a library.
+
+Component-based architecture: - A component is a reusable piece of UI. -
+We divide a large page into small components. - Example: App, Navbar,
+Sidebar, ProductCard and Footer. - Each component can have its own logic
+and UI. - Reusable components make code easier to maintain and test.
+
+Declarative UI: In React, we describe what the UI should look like for
+the current data. React updates the UI when the data changes. Example:
+function App() { const [count, setCount] = useState(0); return <button
+onClick={() => setCount(count + 1)}>{count}; } We describe the button
+based on count. We do not manually find the element and change its text.
+
+Problems React solves: - Reduces manual DOM manipulation. - Helps manage
+complex, changing user interfaces. - Encourages reusable components. -
+Keeps the UI in sync with state and props. - Makes large applications
+easier to organize and maintain.
+
+2.  WHAT IS JSX? HOW DOES THE BROWSER EXECUTE JSX?
+
+JSX means JavaScript XML. It is a syntax extension for JavaScript that
+lets us write HTML-like markup inside JavaScript.
+
+Example: const element =
+Hello React
+;
+
+Browsers do not understand JSX directly. JSX must be transformed into
+normal JavaScript before the browser executes it.
+
+JSX transformation: 1. We write JSX in a .jsx or .js file. 2. A build
+tool such as Vite uses a transformer such as Babel or esbuild. 3. The
+JSX is converted into JavaScript function calls, commonly React element
+creation calls. 4. The browser executes the generated JavaScript.
+
+Conceptual example: const element =
+Hello
+;
+
+Can be transformed conceptually into: const element =
+React.createElement(“h1”, null, “Hello”);
+
+Modern React tooling may use the automatic JSX runtime, so
+React.createElement is not necessarily written in the output.
+
+JavaScript expressions inside JSX: Use curly braces {} to insert
+JavaScript expressions. Examples: const name = “Arun”;
+Hello, {name}
+{10 + 20}
+{isLoggedIn ? “Welcome” : “Please log in”}
+Expressions return a value. We can use variables, calculations, function
+calls and ternary expressions. We cannot write ordinary if statements
+directly inside JSX braces.
+
+JSX vs HTML: - JSX uses className instead of HTML class. - JSX uses
+htmlFor instead of HTML for. - Most JSX tags must be closed, for example
+. - JSX attributes generally use camelCase, such as onClick. -
+JavaScript expressions are inserted using {}. - A component must return
+one parent element, or use a Fragment such as <>…</>.
+
+3.  REAL DOM VS VIRTUAL DOM
+
+Real DOM: - DOM means Document Object Model. - It is the browser’s
+actual tree representation of the web page. - JavaScript can access and
+modify it. - Updating DOM elements can involve browser layout and
+painting work.
+
+Virtual DOM: - It is a lightweight JavaScript representation of the
+UI. - React uses it as part of its rendering process to determine what
+needs to change. - It is not a second visible page in the browser.
+
+Rendering: When a component renders, React calls the component function
+and calculates the elements that should appear.
+
+Reconciliation: React compares the newly returned element tree with the
+previous one. This process is called reconciliation. React uses element
+types, positions and keys to understand what changed.
+
+How React decides what to update: - If an element of the same type
+remains in the same place, React can usually update only the changed
+properties or children. - If the element type changes, React may remove
+the old subtree and create a new one. - Keys help React identify list
+items across updates. - React then commits the required changes to the
+real DOM.
+
+Important: React does not necessarily update the whole real DOM whenever
+a component renders. It commits only the necessary DOM changes.
+
+4.  WHAT CAUSES A COMPONENT TO RENDER OR RE-RENDER?
+
+A component renders when React needs to calculate its UI.
+
+Common reasons: 1. Initial render: The component is first added to the
+UI. 2. State update: Its state setter is called with a different state
+value. 3. Parent render: When a parent renders, its child components are
+normally rendered again too. 4. Context update: A component that reads a
+context can render when that context value changes.
+
+Props: When a parent renders and passes props, the child may render
+again. React does not automatically skip every child whose props look
+unchanged. Tools such as memo can sometimes skip rendering when props
+are equal.
+
+Why re-rendering does not always change the DOM: A re-render means React
+recalculates the component output. During reconciliation, React may find
+that the resulting UI is the same. In that case, no real DOM update is
+needed.
+
+Rendering is not the same as updating the browser DOM.
+
+5.  PROPS AND STATE: DIFFERENCES
+
+Props: - Props are values passed from a parent component to a child
+component. - They allow components to receive data and configuration. -
+A child should treat props as read-only.
+
+State: - State is data managed by a component or a custom hook. - State
+can change over time. - When state is updated using its setter, React
+can render the component again.
+
+Example: function Welcome({ name }) { return
+Hello {name}
+; }
+
+function App() { return ; }
+
+One-way data flow: Data normally flows from parent to child through
+props. A child can inform a parent about an event by calling a callback
+function passed through props. This keeps data flow predictable.
+
+Immutability: Do not directly change existing state objects or arrays.
+Create a new object or array when updating state.
+
+Example: setUser({ …user, name: “Arun” });
+
+For an array: setItems([…items, newItem]);
+
+Lifting state up: When multiple components need the same data, move that
+state to their nearest common parent. The parent passes the data and
+update functions to its children through props.
+
+Why direct state mutation causes problems: - React may not detect a
+meaningful change when the same object reference is passed back. - The
+previous state can be changed unexpectedly. - UI updates can become
+unpredictable. - It makes debugging harder.
+
+6.  HOW DOES useState() WORK?
+
+useState is a React Hook used to add state to a function component.
+
+Example: const [count, setCount] = useState(0);
+
+-   count is the current state value for this render.
+-   setCount requests an update.
+-   0 is the initial value, used when the component is first
+    initialized.
+
+State snapshots: Each render receives a snapshot of state. The variable
+does not change inside that render, even after calling its setter. A
+later render receives the updated value.
+
+Why can reading state immediately after calling the setter show the old
+value? Because the setter schedules an update; it does not change the
+state variable in the currently running function.
+
+Example: setCount(count + 1); console.log(count); // current render’s
+old value
+
+Batching: React can group multiple state updates and process them
+together, reducing unnecessary renders. In modern React, updates from
+many event handlers and asynchronous callbacks can be automatically
+batched.
+
+Functional updates: Use a function when the next value depends on the
+previous value.
+
+setCount(previousCount => previousCount + 1);
+
+This is especially useful when making multiple updates based on the
+previous state: setCount(p => p + 1); setCount(p => p + 1); setCount(p
+=> p + 1);
+
+These queued updates increase the state by 3.
+
+7.  HOW DOES useEffect() WORK AND WHEN SHOULD IT BE USED?
+
+useEffect is a Hook used to synchronize a component with external
+systems after React has committed a render.
+
+Common uses: - Fetching data from an API. - Setting up subscriptions or
+event listeners. - Starting timers. - Synchronizing with browser APIs or
+other external systems.
+
+Basic syntax: useEffect(() => { // effect code return () => { // cleanup
+code }; }, [dependencies]);
+
+Dependency array: 1. No dependency array: The effect runs after every
+committed render. 2. Empty array []: The effect runs after the initial
+mount. In development Strict Mode, an extra setup and cleanup check may
+occur. 3. Values in the array [value]: The effect runs after the initial
+mount and again when a dependency changes.
+
+Cleanup function: The function returned by an effect is used to clean up
+what the effect started. Examples include clearing a timer, removing an
+event listener or cancelling/ignoring an outdated request.
+
+Example: useEffect(() => { const id = setInterval(() => {
+console.log(“Running”); }, 1000);
+
+    return () => clearInterval(id);
+
+}, []);
+
+Stale closures: An effect or callback can capture values from the render
+in which it was created. If it uses an old value later, that is called a
+stale closure. Include the required reactive values in the dependency
+array, or use an appropriate ref or functional state update when
+suitable.
+
+Development Strict Mode: When Strict Mode is enabled, React runs an
+additional development-only effect setup and cleanup cycle to help
+detect missing cleanup and unsafe side effects. This can make logs or
+API requests appear more than once in development. It is a development
+check, not the normal production behavior.
+
+Do not use useEffect for every calculation. Values that can be
+calculated directly from props or state usually do not need an effect.
+
+8.  CONTROLLED AND UNCONTROLLED COMPONENTS
+
+Controlled component: A form input whose current value is controlled by
+React state.
+
+Example: const [name, setName] = useState(““);
+
+<input value={name} onChange={e => setName(e.target.value)} />
+
+React state is the source of truth. This approach is useful for live
+validation, conditional fields and keeping the UI synchronized with form
+data.
+
+Uncontrolled component: A form input that stores its current value in
+the DOM. React does not control its value on every keystroke. We can
+read it using a ref.
+
+Example: const inputRef = useRef(null);
+
+// Read the value when needed: const value = inputRef.current.value;
+
+Role of useRef(): useRef stores a value that remains between renders.
+For uncontrolled forms, it can refer to a DOM element so we can read its
+value or focus it. Updating a ref does not itself cause a re-render.
+
+Form validation: - Controlled inputs make it easy to validate while the
+user types. - Uncontrolled inputs can be validated when the form is
+submitted. - Always validate important data before processing or sending
+it.
+
+When to use: - Use controlled inputs when the UI depends on the input
+value or needs live validation. - Use uncontrolled inputs for simple
+forms or when integrating with non-React code. - Both approaches can be
+used in the same application, but avoid switching an input between
+controlled and uncontrolled modes.
+
+9.  HOW DOES REACT RENDER LISTS AND CONDITIONAL CONTENT?
+
+Rendering lists with map(): Use JavaScript map() to convert an array
+into JSX elements.
+
+Example: const names = [“Arun”, “Bala”, “Kumar”];
+
+{names.map(name => (
+{name}
+))}
+
+Stable keys: A key helps React identify which list item is which between
+renders. Use a unique, stable ID from the data whenever possible.
+
+Problems with array-index keys: - Items can move, be inserted or
+deleted. - The same index may then refer to a different item. - React
+may reuse the wrong component state or DOM for an item. Use an array
+index only for a list that is static and will never be reordered,
+inserted into or deleted from, and whose items have no identity-related
+state.
+
+Conditional rendering: Use conditions to decide what JSX to show.
+
+Examples: {isLoggedIn ?
+Welcome
+:
+Please log in
+}
+
+{isLoading &&
+Loading…
+}
+
+if (isLoading) { return
+Loading…
+; }
+
+How values behave in JSX: - Strings: Render as text. - Numbers: Render
+as text, including 0. - true and false: Do not render visible text. -
+null and undefined: Do not render visible content. - Arrays: React
+renders their supported children. - Objects: A plain object cannot be
+rendered directly as a React child; render its properties instead.
+
+Important: With &&, if the left side is 0, JavaScript returns 0, and
+React displays that number. For example, use items.length > 0 && …
+instead of items.length && … if you do not want to display 0.
+
+10. HOW DOES CLIENT-SIDE ROUTING WORK IN REACT ROUTER?
+
+Client-side routing changes which component is displayed based on the
+URL without requesting a completely new HTML page for every navigation.
+
+BrowserRouter: Wraps the application and uses the browser History API to
+keep the UI synchronized with the URL.
+
+Routes: Contains the route definitions and selects the matching route.
+
+Route: Connects a URL path to the component or element to render.
+
+Example: } /> } />
+
+Link: Used to navigate to another route without a full page reload.
+
+About
+
+NavLink: Similar to Link, but it can identify whether the link is
+active. This is useful for navigation menus and active styles.
+
+Nested routes: A route can contain child routes. This is useful for
+shared layouts, such as a dashboard with several pages.
+
+Outlet: The parent route renders where the matching child route should
+appear.
+
+Example: }> } /> } />
+
+Inside Dashboard: function Dashboard() { return (
+        <h1>Dashboard</h1>
+        <Outlet />
+      </div>
+    );
+
+}
+
+Navigation vs full page reload: - Link and NavLink use client-side
+navigation. - React Router updates the URL and renders the matching
+route without loading a new document for every navigation. - A normal
+anchor tag such as generally causes a full document navigation. - The
+server must be configured to serve the React app for supported
+client-side routes when the user directly opens or refreshes a route.
+
+11. useNavigate(), useParams(), useLocation() AND useSearchParams()
+
+useNavigate(): Used to navigate programmatically, usually after an
+action such as form submission or login.
+
+const navigate = useNavigate(); navigate(“/dashboard”);
+
+Browser history: The browser keeps a history of visited locations.
+navigate(-1) goes back one entry and navigate(1) goes forward one entry.
+
+replace: true: navigate(“/login”, { replace: true });
+
+This replaces the current history entry instead of adding a new one.
+Pressing Back will not return to the replaced entry.
+
+useParams(): Reads dynamic parameters from the URL path.
+
+Route: } />
+
+Component: const { id } = useParams();
+
+For /users/25, id will be “25” (a string).
+
+useLocation(): Returns information about the current location, including
+pathname, search, hash and state.
+
+const location = useLocation(); console.log(location.pathname);
+
+Passing data through navigation state: navigate(“/profile”, { state: {
+name: “Arun” } });
+
+Read it in the destination: const location = useLocation();
+console.log(location.state);
+
+Navigation state is useful for temporary data passed between routes. Do
+not rely on it as the only place to store important data that must
+survive a page refresh or be shareable through a URL.
+
+useSearchParams(): Reads and updates query-string parameters.
+
+Example URL: /products?category=mobile&page=2
+
+Read values: const [searchParams, setSearchParams] = useSearchParams();
+const category = searchParams.get(“category”); const page =
+searchParams.get(“page”);
+
+Update values: setSearchParams({ category: “laptop”, page: “1” });
+
+Difference between path parameters and query parameters: - Path
+parameter: identifies a resource or route, for example /users/25. -
+Query parameter: provides optional filtering, searching or pagination
+information, for example /products?page=2. - useParams reads dynamic
+path values. - useSearchParams reads and updates query-string values. -
+useLocation provides information about the current URL and navigation
+state. - useNavigate changes the current route programmatically.
+
+QUICK REVISION
+
+-   React: JavaScript library for building user interfaces.
+-   Component: Reusable piece of UI.
+-   JSX: HTML-like syntax written inside JavaScript and transformed
+    before browser execution.
+-   Real DOM: Browser’s actual document tree.
+-   Virtual DOM: Lightweight representation React uses during its UI
+    update process.
+-   Rendering: Calling components to calculate UI.
+-   Reconciliation: Comparing the previous and next UI descriptions.
+-   Props: Read-only data passed from parent to child.
+-   State: Data managed by a component.
+-   useState: Adds state to a function component.
+-   useEffect: Synchronizes with external systems.
+-   useRef: Stores a persistent value or references a DOM element
+    without causing a render when changed.
+-   Controlled input: Input value is managed by React state.
+-   Uncontrolled input: Input value is managed by the DOM.
+-   key: Stable identity for list items.
+-   BrowserRouter: Enables routing using browser history.
+-   Routes and Route: Define which UI appears for a URL.
+-   Link: Client-side navigation link.
+-   NavLink: Link that can detect its active route.
+-   Outlet: Displays a matching nested route.
+-   useNavigate: Navigate through code.
+-   useParams: Read dynamic path parameters.
+-   useLocation: Read current location details and navigation state.
+-   useSearchParams: Read and update query-string parameters.
